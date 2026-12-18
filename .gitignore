@@ -1,0 +1,9 @@
+target/
+data/
+*.mv.db
+*.trace.db
+.idea/
+.vscode/
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,343 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebShield | Website Security Auditor</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #0b1120;
+            color: #e5e7eb;
+            min-height: 100vh;
+        }
+
+        header {
+            padding: 22px 8%;
+            border-bottom: 1px solid #26334a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            color: #38bdf8;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .tag {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        main {
+            max-width: 1050px;
+            margin: 65px auto;
+            padding: 20px;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            margin-bottom: 15px;
+        }
+
+        .hero h1 span {
+            color: #38bdf8;
+        }
+
+        .hero p {
+            color: #94a3b8;
+            line-height: 1.7;
+        }
+
+        .scanner {
+            background: #151f32;
+            border: 1px solid #293a53;
+            border-radius: 14px;
+            padding: 30px;
+        }
+
+        input {
+            width: 100%;
+            padding: 17px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            background: #0b1120;
+            color: white;
+            font-size: 16px;
+            margin-bottom: 18px;
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            background: #0284c7;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0369a1;
+        }
+
+        .results {
+            margin-top: 35px;
+        }
+
+        .score-card {
+            background: #151f32;
+            border: 1px solid #293a53;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .score {
+            font-size: 45px;
+            color: #38bdf8;
+            font-weight: bold;
+            margin: 12px 0;
+        }
+
+        .issues {
+            background: #151f32;
+            padding: 22px;
+            border-radius: 12px;
+        }
+
+        .issue {
+            padding: 18px 0;
+            border-bottom: 1px solid #334155;
+        }
+
+        .issue:last-child {
+            border-bottom: none;
+        }
+
+        .severity {
+            color: #fbbf24;
+            font-weight: bold;
+        }
+
+        .recommendation {
+            color: #94a3b8;
+            margin-top: 9px;
+            line-height: 1.5;
+        }
+
+        .success {
+            color: #4ade80;
+        }
+
+        .error {
+            color: #f87171;
+            margin-top: 15px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+
+        @media(max-width: 600px) {
+            .hero h1 {
+                font-size: 30px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div style="text-align:right; margin:20px;">
+
+    <a href="/analytics" style="
+        background:#7c3aed;
+        color:white;
+        padding:12px 20px;
+        border-radius:8px;
+        text-decoration:none;
+        font-weight:bold;
+        margin-right:10px;">
+        📊 View Analytics
+    </a>
+
+
+
+</div>
+
+    <div style="text-align: right; margin: 20px;">
+    <a href="/history" style="
+        background: #0284c7;
+        color: white;
+        padding: 12px 20px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: bold;">
+        📋 View Scan History
+    </a>
+</div>
+
+<div style="text-align: right; margin: 20px;">
+    <a href="/compare" style="
+        background: #059669;
+        color: white;
+        padding: 12px 20px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: bold;">
+        ⚖️ Compare Websites
+    </a>
+</div>
+
+
+<header>
+    <div class="logo">🛡 WebShield</div>
+    <div class="tag">Website Security Auditor</div>
+</header>
+
+<main>
+
+    <section class="hero">
+        <h1>Secure Your <span>Website</span></h1>
+        <p>
+            Analyze website security configurations,
+            identify missing protections and receive
+            actionable recommendations.
+        </p>
+    </section>
+
+    <section class="scanner">
+
+        <h2>Website Security Scanner</h2>
+        <br>
+
+        <form action="/scan" method="post">
+
+            <input
+                type="text"
+                name="url"
+                placeholder="Enter website URL (example.com)"
+                required
+                th:value="${url}"
+            >
+
+            <button type="submit">
+                🔍 Scan Website
+            </button>
+
+        </form>
+
+    </section>
+
+    <section class="results" th:if="${report != null}">
+
+        <div th:if="${report.success}" class="score-card">
+
+            <h2>Security Assessment</h2>
+
+            <p th:text="${report.url}"></p>
+
+            <div class="score">
+                <span th:text="${report.score}"></span>/100
+            </div>
+
+            <p>
+                Risk Level:
+                <strong th:text="${report.risk}"></strong>
+            </p>
+
+            <p>
+                HTTP Status:
+                <span th:text="${report.statusCode}"></span>
+            </p>
+
+            <p>
+                Issues Found:
+                <span th:text="${report.totalIssues}"></span>
+            </p>
+
+
+
+<br>
+
+<a th:if="${report.success}"
+   th:href="@{/download-report(url=${url})}"
+   style="
+       display: inline-block;
+       background: #0284c7;
+       color: white;
+       padding: 14px 22px;
+       border-radius: 8px;
+       text-decoration: none;
+       font-weight: bold;
+       margin-top: 15px;
+   ">
+    ⬇ Download PDF Security Report
+</a>
+
+
+
+        </div>
+
+        <div th:if="${report.success}" class="issues">
+
+            <h2>Security Findings</h2>
+            <br>
+
+            <div th:each="issue : ${report.issues}" class="issue">
+
+                <h3 th:text="${issue.name}"></h3>
+
+                <p class="severity"
+                   th:text="${issue.severity}"></p>
+
+                <p th:text="${issue.description}"></p>
+
+                <p class="recommendation">
+                    Recommendation:
+                    <span th:text="${issue.recommendation}"></span>
+                </p>
+
+            </div>
+
+            <p class="success" th:if="${report.totalIssues == 0}">
+                No missing security headers detected in these checks!
+            </p>
+
+        </div>
+
+        <div th:if="${!report.success}" class="score-card error">
+            <h3>Scan Failed</h3>
+            <p th:text="${report.error}"></p>
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    WebShield | Website Security Configuration Auditor
+</footer>
+
+</body>
+</html>

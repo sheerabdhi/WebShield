@@ -1,0 +1,274 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>WebShield - Website Comparison</title>
+
+    <style>
+        body {
+            background: #0f172a;
+            color: white;
+            font-family: Arial, sans-serif;
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #38bdf8;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .card {
+            background: #1e293b;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 25px;
+        }
+
+        select, button {
+            padding: 12px;
+            border-radius: 6px;
+            border: none;
+            margin: 10px 5px;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        button {
+            background: #0284c7;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .results {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .result {
+            flex: 1;
+            min-width: 250px;
+            background: #334155;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .score {
+            font-size: 35px;
+            color: #38bdf8;
+            font-weight: bold;
+        }
+
+        .error {
+            color: #f87171;
+        }
+
+        a {
+            color: #38bdf8;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Website Security Comparison</h1>
+
+    <div class="card">
+
+        <h2>Select Two Scanned Websites</h2>
+
+        <form action="/compare" method="post">
+
+            <label>First Website</label><br>
+
+            <select name="scan1" required>
+                <option value="">Select first scan</option>
+
+                <option th:each="scan : ${scans}"
+                        th:value="${scan.id}"
+                        th:text="${scan.url}">
+                </option>
+            </select>
+
+            <br>
+
+            <label>Second Website</label><br>
+
+            <select name="scan2" required>
+                <option value="">Select second scan</option>
+
+                <option th:each="scan : ${scans}"
+                        th:value="${scan.id}"
+                        th:text="${scan.url}">
+                </option>
+            </select>
+
+            <br>
+
+            <button type="submit">Compare Websites</button>
+
+        </form>
+
+        <p class="error" th:if="${error}" th:text="${error}"></p>
+
+    </div>
+
+    <div class="card" th:if="${first != null and second != null}">
+
+        <h2>Comparison Results</h2>
+<div id="comparisonData"
+     th:attr="data-first-score=${first.score},
+              data-second-score=${second.score},
+              data-first-name=${first.url},
+              data-second-name=${second.url}"
+     style="background:#0f172a; padding:20px; border-radius:12px; margin:20px 0;">
+    <h2>Security Score Comparison</h2>
+
+    <canvas id="comparisonGraph"></canvas>
+
+</div>
+        <div class="results">
+
+            <div class="result">
+
+                <h3>Website 1</h3>
+
+                <p th:text="${first.url}"></p>
+
+                <p class="score">
+                    <span th:text="${first.score}"></span>/100
+                </p>
+
+                <p>
+                    Risk:
+                    <strong th:text="${first.riskLevel}"></strong>
+                </p>
+
+                <p>
+                    Security Issues:
+                    <strong th:text="${first.totalIssues}"></strong>
+                </p>
+
+            </div>
+
+            <div class="result">
+
+                <h3>Website 2</h3>
+
+                <p th:text="${second.url}"></p>
+
+                <p class="score">
+                    <span th:text="${second.score}"></span>/100
+                </p>
+
+                <p>
+                    Risk:
+                    <strong th:text="${second.riskLevel}"></strong>
+                </p>
+
+                <p>
+                    Security Issues:
+                    <strong th:text="${second.totalIssues}"></strong>
+                </p>
+
+            </div>
+
+        </div>
+
+        <h2>Better Security Configuration</h2>
+
+        <p th:if="${first.score > second.score}">
+            Website 1 has the higher security score.
+        </p>
+
+        <p th:if="${second.score > first.score}">
+            Website 2 has the higher security score.
+        </p>
+
+        <p th:if="${first.score == second.score}">
+            Both websites have the same security score.
+        </p>
+
+    </div>
+
+    <p style="margin-top:30px;">
+        <a href="/">Back to Dashboard</a>
+    </p>
+
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script th:if="${first != null and second != null}">
+
+    const comparisonData = document.getElementById("comparisonData");
+
+    const firstScore = Number(comparisonData.dataset.firstScore);
+    const secondScore = Number(comparisonData.dataset.secondScore);
+
+    const firstName = comparisonData.dataset.firstName;
+    const secondName = comparisonData.dataset.secondName;
+
+    new Chart(document.getElementById("comparisonGraph"), {
+
+        type: "bar",
+
+        data: {
+            labels: [firstName, secondName],
+
+            datasets: [{
+                label: "Security Score",
+                data: [firstScore, secondScore],
+
+                backgroundColor: ["#38bdf8", "#22c55e"],
+                borderRadius: 8
+            }]
+        },
+
+        options: {
+            responsive: true,
+
+            scales: {
+                y: {
+                    min: 0,
+                    max: 100,
+                    ticks: {
+                        color: "white"
+                    },
+                    title: {
+                        display: true,
+                        text: "Security Score (0–100)",
+                        color: "white"
+                    }
+                },
+
+                x: {
+                    ticks: {
+                        color: "white"
+                    }
+                }
+            },
+
+            plugins: {
+                legend: {
+                    labels: {
+                        color: "white"
+                    }
+                }
+            }
+        }
+    });
+
+</script>
+</body>
+</html>
